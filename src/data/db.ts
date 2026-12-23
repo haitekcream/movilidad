@@ -1,6 +1,7 @@
 import Dexie, { type Table } from 'dexie'
 import type { PlanStep } from '../core/plan'
 import type { TimerState } from '../core/timer'
+import type { ResultadoTest } from '../core/tests/resultados'
 import { AJUSTES_POR_DEFECTO, type Ajustes, type Ejercicio, type Rutina, type Sesion } from '../core/types'
 
 export interface EnCurso {
@@ -10,6 +11,13 @@ export interface EnCurso {
   guardado: number
   pasos: PlanStep[]
   timer: TimerState
+}
+
+export interface VideoTest {
+  id: string
+  resultadoId: string
+  vista: 'frente' | 'perfil'
+  blob: Blob
 }
 
 interface FilaAjuste {
@@ -23,6 +31,8 @@ class MovilidadDB extends Dexie {
   sesiones!: Table<Sesion, string>
   ajustes!: Table<FilaAjuste, string>
   en_curso!: Table<EnCurso, string>
+  resultados_test!: Table<ResultadoTest, string>
+  videos_test!: Table<VideoTest, string>
 
   constructor() {
     super('movilidad')
@@ -33,6 +43,11 @@ class MovilidadDB extends Dexie {
       sesiones: 'id, fecha, rutinaId',
       ajustes: 'clave',
       en_curso: 'id',
+    })
+    // Fase 2: solo se AÑADEN tablas. Los datos de la versión 1 no se tocan.
+    this.version(2).stores({
+      resultados_test: 'id, testId, fecha, bateriaId',
+      videos_test: 'id, resultadoId',
     })
   }
 }

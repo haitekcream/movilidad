@@ -14,14 +14,17 @@ import { Historial } from './Historial'
 import { Inicio } from './Inicio'
 import { Reproductor } from './Reproductor'
 import { Rutinas } from './Rutinas'
+import { TestDetalle, type Lote } from './tests/TestDetalle'
+import { TestsTab } from './tests/TestsTab'
 
-export type Tab = 'inicio' | 'rutinas' | 'ejercicios' | 'historial' | 'ajustes'
+export type Tab = 'inicio' | 'rutinas' | 'ejercicios' | 'tests' | 'historial' | 'ajustes'
 
 export type Vista =
   | { t: 'tabs' }
   | { t: 'detalle'; id: string }
   | { t: 'editor'; id: string | null }
   | { t: 'aleatoria' }
+  | { t: 'test'; id: string; lote?: Lote }
   | { t: 'player'; rutinaId: string; retomar: boolean; rutina?: Rutina }
   | { t: 'fin'; rutinaId: string; rutinaNombre: string; resumen: ResumenSesion }
 
@@ -35,6 +38,7 @@ const TABS: Array<[Tab, string, string]> = [
   ['inicio', '🏠', 'Inicio'],
   ['rutinas', '📋', 'Rutinas'],
   ['ejercicios', '🤸', 'Ejercicios'],
+  ['tests', '📐', 'Tests'],
   ['historial', '📅', 'Historial'],
   ['ajustes', '⚙️', 'Ajustes'],
 ]
@@ -72,6 +76,7 @@ export function App() {
         rutinaId={vista.rutinaId}
         rutinaNombre={r ? tituloRutina(r) : (enCurso?.rutinaNombre ?? '')}
         ajustes={ajustes}
+        ejercicios={mapaEj}
         inicial={inicial}
         onSalir={volver}
         onTerminar={(resumen) => setVista({ t: 'fin', rutinaId: vista.rutinaId, rutinaNombre: r ? tituloRutina(r) : (enCurso?.rutinaNombre ?? 'Rutina'), resumen })}
@@ -92,10 +97,12 @@ export function App() {
       <div className="main">
         {vista.t === 'detalle' && <DetalleRutina id={vista.id} nav={nav} />}
         {vista.t === 'aleatoria' && <Aleatoria nav={nav} />}
+        {vista.t === 'test' && <TestDetalle key={vista.id} id={vista.id} lote={vista.lote} nav={nav} />}
         {vista.t === 'editor' && <EditorRutina id={vista.id} nav={nav} />}
         {vista.t === 'tabs' && tab === 'inicio' && <Inicio nav={nav} />}
         {vista.t === 'tabs' && tab === 'rutinas' && <Rutinas nav={nav} />}
         {vista.t === 'tabs' && tab === 'ejercicios' && <Ejercicios />}
+        {vista.t === 'tabs' && tab === 'tests' && <TestsTab nav={nav} />}
         {vista.t === 'tabs' && tab === 'historial' && <Historial />}
         {vista.t === 'tabs' && tab === 'ajustes' && <Ajustes />}
       </div>

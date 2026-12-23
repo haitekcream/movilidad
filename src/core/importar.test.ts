@@ -46,10 +46,25 @@ describe('importar rutinas', () => {
 
   it('no pisa lo que ya existe', () => {
     const r = parseRutinasJson(json(base))
-    const p = planificarImport(r, new Set(['pigeon']), new Set(['r1']))
+    const pigeon = r.ejercicios.find((e) => e.id === 'pigeon')!
+    const p = planificarImport(r, new Map([['pigeon', pigeon]]), new Set(['r1']))
     expect(p.ejerciciosNuevos.map((e) => e.id)).toEqual(['relax'])
     expect(p.rutinasNuevas.map((x) => x.id)).toEqual(['r2'])
     expect(p.ejerciciosOmitidos).toBe(1)
     expect(p.rutinasOmitidas).toBe(1)
+  })
+
+  it('completa fichas vacías pero nunca sobrescribe lo que ya has escrito', () => {
+    const o = structuredClone(base)
+    Object.assign(o.ejercicios[0], { zona: 'Cadera', instrucciones: 'Texto nuevo', fuente: 'https://x', provisional: true, material: 'esterilla' })
+    const r = parseRutinasJson(json(o))
+    const vacio = { id: 'pigeon', nombre: 'Pigeon', zona: '', lado: 'por_lados' as const, instrucciones: '', material: '' }
+    const editado = { ...vacio, zona: 'Isquios', instrucciones: 'Mi texto', material: 'banda' }
+    const a = planificarImport(r, new Map([['pigeon', vacio]]), new Set())
+    expect(a.ejerciciosCompletar[0].cambios).toEqual({
+      zona: 'Cadera', material: 'esterilla', instrucciones: 'Texto nuevo', fuente: 'https://x', provisional: true,
+    })
+    const b = planificarImport(r, new Map([['pigeon', editado]]), new Set())
+    expect(b.ejerciciosCompletar).toEqual([])
   })
 })

@@ -12,14 +12,20 @@ export function Ajustes() {
   const importar = async (f: File) => {
     try {
       const r = parseRutinasJson(await f.text())
-      const [ej, ru] = await Promise.all([db.ejercicios.toCollection().primaryKeys(), db.rutinas.toCollection().primaryKeys()])
-      const plan = planificarImport(r, new Set(ej), new Set(ru))
+      const [ej, ru] = await Promise.all([db.ejercicios.toArray(), db.rutinas.toCollection().primaryKeys()])
+      const plan = planificarImport(r, new Map(ej.map((e) => [e.id, e])), new Set(ru))
       await db.transaction('rw', db.ejercicios, db.rutinas, async () => {
         await db.ejercicios.bulkAdd(plan.ejerciciosNuevos)
+        for (const c of plan.ejerciciosCompletar) await db.ejercicios.update(c.id, c.cambios)
         await db.rutinas.bulkAdd(plan.rutinasNuevas)
       })
-      setMsg(`Importado: ${plan.rutinasNuevas.length} rutinas y ${plan.ejerciciosNuevos.length} ejercicios nuevos` +
-        (plan.rutinasOmitidas || plan.ejerciciosOmitidos ? ` (${plan.rutinasOmitidas} rutinas y ${plan.ejerciciosOmitidos} ejercicios ya existían y no se han tocado).` : '.'))
+      setMsg(
+        `Importado: ${plan.rutinasNuevas.length} rutinas y ${plan.ejerciciosNuevos.length} ejercicios nuevos; ` +
+          `${plan.ejerciciosCompletar.length} fichas de ejercicios completadas` +
+          (plan.rutinasOmitidas || plan.ejerciciosOmitidos
+            ? ` (${plan.rutinasOmitidas} rutinas y ${plan.ejerciciosOmitidos} ejercicios ya existían y no se han tocado).`
+            : '.'),
+      )
     } catch (e) {
       setMsg(`No se pudo importar: ${(e as Error).message}`)
     }
@@ -53,7 +59,7 @@ export function Ajustes() {
 
       <div className="card">
         <b>Importar rutinas</b>
-        <p className="sub">Elige el archivo rutinas.json. Lo que ya existe en la app no se pisa.</p>
+        <p className="sub">Elige el archivo rutinas.json. Lo que ya existe en la app no se pisa; solo se rellenan fichas de ejercicios que estén vacías (zona, material, instrucciones).</p>
         <input ref={fichero} type="file" accept="application/json,.json" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void importar(f); e.target.value = '' }} />
         <button className="btn pri block" onClick={() => fichero.current?.click()}>Importar rutinas.json</button>
         {msg && <p style={{ marginTop: 10 }}>{msg}</p>}

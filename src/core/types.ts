@@ -8,6 +8,10 @@ export interface Ejercicio {
   instrucciones: string
   material: string
   foto?: Blob
+  /** Enlace de donde se tomó la información de la ficha (opcional). */
+  fuente?: string
+  /** Ficha prudente que conviene confirmar con el cuaderno. */
+  provisional?: boolean
 }
 
 export interface Paso {
@@ -59,6 +63,13 @@ export interface Ajustes {
   cambioEjercicioSeg: number
   sonido: boolean
   voz: boolean
+  /** Fase 2: margen de error de las medidas (convención del usuario, configurable) */
+  margenCm: number
+  margenGrados: number
+  /** Días entre tests de la batería para el recordatorio (por defecto 4 semanas) */
+  recordatorioTestDias: number
+  /** Referencias editadas por el usuario: clave "testId.medicionId" */
+  referenciasTest: Record<string, number>
 }
 
 export const AJUSTES_POR_DEFECTO: Ajustes = {
@@ -67,6 +78,10 @@ export const AJUSTES_POR_DEFECTO: Ajustes = {
   cambioEjercicioSeg: 5,
   sonido: true,
   voz: false,
+  margenCm: 1.5,
+  margenGrados: 5,
+  recordatorioTestDias: 28,
+  referenciasTest: {},
 }
 
 export const ZONAS = [
@@ -75,6 +90,7 @@ export const ZONAS = [
   'Tríceps',
   'Espalda',
   'Columna',
+  'Cuello',
   'Cadera',
   'Cuádriceps',
   'Isquios',

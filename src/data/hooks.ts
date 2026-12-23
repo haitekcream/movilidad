@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useMemo } from 'react'
 import { AJUSTES_POR_DEFECTO, type Ajustes, type Ejercicio, type Rutina, type Sesion } from '../core/types'
+import type { ResultadoTest } from '../core/tests/resultados'
 import { db, leerAjustes, type EnCurso } from './db'
 
 export function useEjercicios(): Ejercicio[] | undefined {
@@ -11,6 +12,9 @@ export function useRutinas(): Rutina[] | undefined {
 }
 export function useSesiones(): Sesion[] | undefined {
   return useLiveQuery(async () => (await db.sesiones.toArray()).sort((a, b) => b.fecha - a.fecha), [])
+}
+export function useResultadosTest(): ResultadoTest[] | undefined {
+  return useLiveQuery(async () => (await db.resultados_test.toArray()).sort((a, b) => b.fecha - a.fecha), [])
 }
 export function useAjustes(): Ajustes {
   return useLiveQuery(leerAjustes, [], AJUSTES_POR_DEFECTO)

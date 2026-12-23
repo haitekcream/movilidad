@@ -1,4 +1,6 @@
+import { useState } from 'react'
 import { duracionRutinaSeg, formatoMin } from '../core/rutina'
+import { FichaEjercicio } from './FichaEjercicio'
 import { tituloRutina } from '../core/types'
 import { db, nuevoId } from '../data/db'
 import { useAjustes, useMapaEjercicios, useRutinas } from '../data/hooks'
@@ -8,6 +10,7 @@ export function DetalleRutina({ id, nav }: { id: string; nav: Nav }) {
   const rutinas = useRutinas()
   const mapa = useMapaEjercicios()
   const ajustes = useAjustes()
+  const [abierto, setAbierto] = useState<string | null>(null)
   const r = rutinas?.find((x) => x.id === id)
   if (!r) return <button className="btn" onClick={() => nav.tab('rutinas')}>← Volver</button>
 
@@ -42,7 +45,7 @@ export function DetalleRutina({ id, nav }: { id: string; nav: Nav }) {
         const e = mapa.get(p.ejercicioId)
         const lados = (p.lado ?? e?.lado) === 'por_lados'
         return (
-          <div key={p.id} className="card">
+          <div key={p.id} className="card tap" onClick={() => e && setAbierto(abierto === p.id ? null : p.id)}>
             <div className="row sb">
               <b>{i + 1}. {e?.nombre ?? '(ejercicio borrado)'}</b>
               <span className="sub">
@@ -51,6 +54,11 @@ export function DetalleRutina({ id, nav }: { id: string; nav: Nav }) {
               </span>
             </div>
             {p.notas && <p className="sub">{p.notas}</p>}
+            {e && abierto === p.id ? (
+              <div style={{ marginTop: 8 }}><FichaEjercicio e={e} /></div>
+            ) : (
+              e && <p className="sub" style={{ marginTop: 4 }}>Toca para ver cómo se hace</p>
+            )}
           </div>
         )
       })}

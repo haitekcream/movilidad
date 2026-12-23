@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ZONAS, type Ejercicio } from '../core/types'
 import { db, nuevoId } from '../data/db'
 import { useEjercicios, useRutinas } from '../data/hooks'
+import { Fuente } from './FichaEjercicio'
 
 export function Ejercicios() {
   const ejercicios = useEjercicios()
@@ -98,7 +99,9 @@ function Editor({ e, todos, usos, onCerrar }: { e: Ejercicio; todos: Ejercicio[]
       <label className="f">Material</label>
       <input type="text" value={x.material} onChange={(ev) => setX({ ...x, material: ev.target.value })} />
       <label className="f">Instrucciones</label>
-      <textarea value={x.instrucciones} onChange={(ev) => setX({ ...x, instrucciones: ev.target.value })} />
+      <textarea style={{ minHeight: 180 }} value={x.instrucciones} onChange={(ev) => setX({ ...x, instrucciones: ev.target.value, provisional: false })} />
+      {x.provisional && <p className="sub">⚠️ Ficha provisional. Si la editas, dejará de estar marcada así.</p>}
+      {x.fuente && <p className="sub">Fuente: <Fuente texto={x.fuente} /></p>}
       <label className="f">Foto propia (opcional)</label>
       {foto && <img src={foto} alt="" style={{ maxWidth: '100%', borderRadius: 12 }} />}
       <input type="file" accept="image/*" onChange={(ev) => { const f = ev.target.files?.[0]; if (f) setX({ ...x, foto: f }) }} />

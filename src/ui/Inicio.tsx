@@ -1,7 +1,8 @@
 import { duracionRutinaSeg, formatoMin } from '../core/rutina'
-import { racha, sugerirRutina } from '../core/stats'
+import { racha, sugerirRutina, tocaTest } from '../core/stats'
+import { fechaUltimoTest } from '../core/tests/resultados'
 import { tituloRutina } from '../core/types'
-import { useAjustes, useEnCurso, useMapaEjercicios, useRutinas, useSesiones } from '../data/hooks'
+import { useAjustes, useEnCurso, useMapaEjercicios, useResultadosTest, useRutinas, useSesiones } from '../data/hooks'
 import type { Nav } from './App'
 
 export function Inicio({ nav }: { nav: Nav }) {
@@ -10,8 +11,10 @@ export function Inicio({ nav }: { nav: Nav }) {
   const ajustes = useAjustes()
   const mapa = useMapaEjercicios()
   const enCurso = useEnCurso()
+  const resultadosTest = useResultadosTest()
 
   if (!rutinas || !sesiones) return null
+  const toca = tocaTest(fechaUltimoTest(resultadosTest ?? []), Date.now(), ajustes.recordatorioTestDias)
   const sugerida = sugerirRutina(rutinas, sesiones)
   const ultima = sesiones[0]
   const r = racha(sesiones, Date.now())
@@ -54,6 +57,13 @@ export function Inicio({ nav }: { nav: Nav }) {
             </div>
           </div>
         )
+      )}
+
+      {toca && (
+        <div className="card aviso tap" onClick={() => nav.tab('tests')}>
+          <b>📐 Toca repetir los tests de movilidad</b>
+          <p className="sub">Hace más de {ajustes.recordatorioTestDias} días desde el último. Toca para abrirlos.</p>
+        </div>
       )}
 
       <div className="card tap" onClick={() => nav.ir({ t: 'aleatoria' })}>

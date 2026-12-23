@@ -5,7 +5,8 @@ import {
   anterior, createTimer, hecho, masTiempo, pause, progreso, restanteMs, resume, resumirSesion,
   segmentoActual, siguiente, tick, type ResumenSesion, type TimerEvent, type TimerState,
 } from '../core/timer'
-import { SIN_ZONA, type Ajustes } from '../core/types'
+import { SIN_ZONA, type Ajustes, type Ejercicio } from '../core/types'
+import { FichaEjercicio } from './FichaEjercicio'
 import { db } from '../data/db'
 import { callar, hablar, pitido } from '../platform/audio'
 import { PantallaEncendida } from '../platform/wakelock'
@@ -15,6 +16,7 @@ interface Props {
   rutinaId: string
   rutinaNombre: string
   ajustes: Ajustes
+  ejercicios: Map<string, Ejercicio>
   inicial?: TimerState
   onSalir: () => void
   onTerminar: (r: ResumenSesion) => void
@@ -27,12 +29,13 @@ const TEXTO_TRANSICION: Record<string, string> = {
   descanso: 'DESCANSO',
 }
 
-export function Reproductor({ pasos, rutinaId, rutinaNombre, ajustes, inicial, onSalir, onTerminar }: Props) {
+export function Reproductor({ pasos, rutinaId, rutinaNombre, ajustes, ejercicios, inicial, onSalir, onTerminar }: Props) {
   const ref = useRef<TimerState>(
     inicial ?? createTimer(buildPlan(pasos, ajustes), Date.now()),
   )
   const [, setV] = useState(0)
   const [menu, setMenu] = useState(false)
+  const [ficha, setFicha] = useState(false)
   const ultimoPitido = useRef(-1)
   const acabado = useRef(false)
   const ajRef = useRef(ajustes)
@@ -151,6 +154,11 @@ export function Reproductor({ pasos, rutinaId, rutinaNombre, ajustes, inicial, o
       </div>
       <div className="nombre">{cabecera}</div>
       <div className="lado">{ladoTxt ? ladoTxt.charAt(0).toUpperCase() + ladoTxt.slice(1) : ''}</div>
+      {ejercicios.has(seg.ejercicioId) && (
+        <div style={{ textAlign: 'center' }}>
+          <button className="btn sm" onClick={() => setFicha(true)}>ℹ️ Cómo se hace</button>
+        </div>
+      )}
 
       <div className={`reloj ${claseReloj}`}>{reloj}</div>
 
@@ -179,6 +187,19 @@ export function Reproductor({ pasos, rutinaId, rutinaNombre, ajustes, inicial, o
       <p className="sub" style={{ textAlign: 'center', fontSize: '.75rem', margin: '8px 0 0' }}>
         Deja la pantalla encendida: con la pantalla bloqueada iOS no garantiza el sonido.
       </p>
+
+      {ficha && ejercicios.get(seg.ejercicioId) && (
+        <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,.6)', display: 'flex', alignItems: 'flex-end' }} onClick={() => setFicha(false)}>
+          <div className="card" style={{ width: '100%', margin: 12, maxHeight: '75%', overflowY: 'auto', paddingBottom: 'calc(14px + var(--safe-b))' }} onClick={(ev) => ev.stopPropagation()}>
+            <div className="row sb">
+              <h2 style={{ margin: 0 }}>{ejercicios.get(seg.ejercicioId)!.nombre}</h2>
+              <button className="btn sm" onClick={() => setFicha(false)}>Cerrar</button>
+            </div>
+            <p className="sub">El cronómetro sigue corriendo mientras lees.</p>
+            <FichaEjercicio e={ejercicios.get(seg.ejercicioId)!} />
+          </div>
+        </div>
+      )}
 
       {menu && (
         <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,.6)', display: 'flex', alignItems: 'flex-end' }}>

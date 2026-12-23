@@ -52,6 +52,8 @@ export function parseRutinasJson(texto: string, ahora = Date.now()): ResultadoIm
       lado: ladoDe(e.lado) ?? mayoritario(id),
       instrucciones: txt(e.instrucciones),
       material: txt(e.material),
+      ...(txt(e.fuente) ? { fuente: txt(e.fuente) } : {}),
+      ...(e.provisional === true ? { provisional: true } : {}),
     })
   }
   const porId = new Map(ejercicios.map((e) => [e.id, e]))
@@ -92,23 +94,43 @@ export function parseRutinasJson(texto: string, ahora = Date.now()): ResultadoIm
 
 export interface PlanDeImport {
   ejerciciosNuevos: Ejercicio[]
+  /** Ejercicios que ya existen y a los que solo se les rellenan campos VACÍOS. */
+  ejerciciosCompletar: Array<{ id: string; cambios: Partial<Ejercicio> }>
   rutinasNuevas: Rutina[]
   ejerciciosOmitidos: number
   rutinasOmitidas: number
 }
 
-/** No pisa nada que ya exista: lo existente (y editado) manda. */
+/**
+ * No pisa nada que ya exista: lo existente (y editado) manda.
+ * En ejercicios existentes solo se rellenan zona, material e instrucciones si están vacíos.
+ */
 export function planificarImport(
   r: ResultadoImport,
-  ejerciciosExistentes: Set<string>,
+  ejerciciosExistentes: Map<string, Ejercicio>,
   rutinasExistentes: Set<string>,
 ): PlanDeImport {
   const ejerciciosNuevos = r.ejercicios.filter((e) => !ejerciciosExistentes.has(e.id))
+  const ejerciciosCompletar: PlanDeImport['ejerciciosCompletar'] = []
+  for (const e of r.ejercicios) {
+    const ex = ejerciciosExistentes.get(e.id)
+    if (!ex) continue
+    const cambios: Partial<Ejercicio> = {}
+    if (!ex.zona && e.zona) cambios.zona = e.zona
+    if (!ex.material && e.material) cambios.material = e.material
+    if (!ex.instrucciones && e.instrucciones) {
+      cambios.instrucciones = e.instrucciones
+      if (e.fuente) cambios.fuente = e.fuente
+      cambios.provisional = e.provisional === true
+    }
+    if (Object.keys(cambios).length) ejerciciosCompletar.push({ id: e.id, cambios })
+  }
   const rutinasNuevas = r.rutinas.filter((x) => !rutinasExistentes.has(x.id))
   return {
     ejerciciosNuevos,
+    ejerciciosCompletar,
     rutinasNuevas,
-    ejerciciosOmitidos: r.ejercicios.length - ejerciciosNuevos.length,
+    ejerciciosOmitidos: r.ejercicios.length - ejerciciosNuevos.length - ejerciciosCompletar.length,
     rutinasOmitidas: r.rutinas.length - rutinasNuevas.length,
   }
 }
