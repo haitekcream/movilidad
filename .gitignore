@@ -1,0 +1,8 @@
+datos/
+cuaderno/
+*.zip
+node_modules/
+dist/
+.env*
+
+CLAUDE.md
